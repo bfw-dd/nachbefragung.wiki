@@ -1,0 +1,115 @@
+== LimeSurvey ==
+=== Installation ===
+Der LimeSurvey-Server wird gemäß der Installationsroutine des Handbuchs mit dem zu wählenden Datenbanknamen "nachbefragung" installiert.
+
+Die Zugriffsberechtigungen sind gemäß IgelDB /etc/igeldb/.credential.yml festzulegen.
+
+[http://www.limesurvey.org/de/ LimeSurvey Website]
+
+[http://manual.limesurvey.org/LimeSurvey_Manual LimeSurvey Manual]
+
+[http://manual.limesurvey.org/RemoteControl_2_API LimeSurvey RemoteControl API]
+
+Schritte:
+
+1. entpacken:
+{{{
+cd /var/www/
+unzip [limesurvey.zip]
+}}}
+
+2. patchen:
+{{{
+cd /var/www/limesurvey
+patch -p0 < /usr/local/src/igeldb/data/patches/limesurvey.patch
+}}}
+
+3. Zugriffsrechte:
+{{{
+chown -R www-data ./tmp/
+chown -R www-data ./upload/
+chown -R www-data ./application/config/
+chmod 755 -R ./tmp/
+chmod 755 -R ./upload/
+chmod 755 -R ./application/config/
+}}}
+
+4. MySQL User anlegen:
+igeldb/schnittstellen/nachbefragung/user_config.txt
+
+5. Konfiguration der Installation:
+Link: http://your.domain.com/limesurvey/admin
+(für BFW DD: http://nachbefragung.bfw-dresden.de/admin)
+
+6. Login und allgemeine Konfiguration:
+Link http://your.domain.com/limesurvey/admin/admin.php
+(für BFW DD: http://nachbefragung.bfw-dresden.de/admin)
+
+Nach Anmeldung am LimeSurvey-Server:[[BR]]
+1. "Globale Einstellungen" (Schraubenschlüssen und Hammer)
+* E-Mailadressen für Standard Admin E-Mailadresse und Standard Rückläufer (bounce) E-Mailadresse festlegen (Diese Werte werden erwartet, die E-Mail-Funktion des LimeServer wird jedoch nicht für die Nachbefragung verwendet.)
+2. "Sprache"[[BR]]
+* Sprachen außer deutsch entfernen.
+3. "Schnittstellen"
+* JSON-RPC aktivieren
+* API Veröffentlichen deaktivieren (ggf. auf Testserver aktivieren)
+4. "Sicherheit" (optional)
+* https aktivieren (Zertifikat erforderlich)
+  
+== Import und Konfiguration der Nachbefragungen ==
+
+Folgende Strukturen stehen für den Import in LimeSurvey zur Verfügung:
+(Die aktuellen Versionen stehen im SVN Pfad: doc/nachbefragung.)
+
+=== Nachbefragungen ===
+doc/nachbefragung/Nachbefragung_1:[[BR]]
+Fragegruppe_Nachbefragung_1.lsg[[BR]]
+Umfrage_Nachbefragung_1_341325.lss[[BR]]
+
+doc/nachbefragung/Nachbefragung_2:[[BR]]
+Fragegruppe_Nachbefragung_2.lsg[[BR]]
+Umfrage_Nachbefragung_2_676254.lss[[BR]]
+
+doc/nachbefragung/Nachbefragung_3:[[BR]]
+Fragegruppe_Nachbefragung_3.lsg[[BR]]
+Umfrage_Nachbefragung_3_633921.lss[[BR]]
+
+Je Nachbefragung gibt es:
+* eine Fragegruppe, die alle Fragen mit möglichen Antworten und Bedingungen enthält und[[BR]]
+* eine Umfrage, die alle Einstellungen für die jeweilige Nachbefragung und die jeweilige Fragegruppe enthält.[[BR]]
+Beide enthalten die Beschriftung der verwendeten Beschriftungssets.
+
+Die Nachbefragungen können über "Umfrage anlegen" -> Reiter "Importieren" importiert werden.
+
+=== Wichtige Hinweise ===
+
+Import bzw. Anlage Umfrage:
+* Eine zu importierende Umfrage hat immer bereits eine konkrete ID, mit der diese angelegt wird, sofern diese ID bereits vergeben ist, wird eine neue ID vergeben.
+* Die Änderung der ID muß vermieden werden, da sich hierdurch der ggf. bereits per E-Mail versendete Link verändert wird! Daher erst alte Antworten exportieren, alte Umfrage löschen, neue Umfrage importieren, Teilnehmer wiederherstellen (Batch).
+* Es darf immer nur eine Umfrage pro Nachbefragung existieren, entscheidend ist hierbei der Name der Umfrage!
+* Ggf. muß nach dem Import einer Umfrage, diese aktiviert und als geschlossene Umfrage bestätigt werden (Initialisierung Zugangsschlüssel, d.h. Zugang nur mit Token).
+
+Änderung Umfrage:
+* Strukturveränderungen an den Umfragen (Frage hinzu, löschen, Reihenfolgen, Bedingungen ändern) können nur bei deaktivierter Umfrage erfolgen.
+
+Deaktivierung Umfrage:[[BR]]
+* Bei der Deaktivierung einer Umfrage werden alle Teilnehmer gelöscht alle bisherigen Antworten werden in eine Backup_Tabelle (lime_old_ID_TIMESTAMP) verschoben.
+* Vor jeder Deaktivierung sollte deshalb ein Export der Antworten nach IgelDB stattfinden (Batch).
+* Nach der erfolgten Änderung sind die Teilnehmer wiederherzustellen, die noch nicht geantwortet haben (Batch).
+
+=== Beschriftungssets (optional) ===
+Beschriftungsset_aktuelles_Arbeitsverhaeltnis_Beruf.lsl[[BR]]
+Beschriftungsset_aktuelles_Arbeitsverhaeltnis_Zeitumfang.lsl[[BR]]
+Beschriftungsset_letztes_Arbeitsverhaeltnis_Beruf.lsl[[BR]]
+Beschriftungsset_letztes_Arbeitsverhaeltnis_Zeitumfang.lsl[[BR]]
+Beschriftungsset_Gruende_nicht_arbeitssuchend.lsl[[BR]]
+Beschriftungsset_Greunde_nicht_berufstaetig.lsl[[BR]]
+
+Hinweise:
+* Diese werden in den Mehrfachauswahlfragen verwendet.
+* Es ist darauf zu achten, daß deren Labelcodes(Code) auch bei der Verwendung immer die Form großes L mit anschließender 3-stelliger Nummer haben z.B. L003, wobei die Nummer des Wertes der Antwort gemäß Schnittstellenspezifikation entspricht.
+
+Die Beschriftungssets können optional im LimeSurvey-Server über das "Tabellen-Icon" importiert werden.
+
+
+
